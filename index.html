@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HPSJ Portail vincent</title>
+    
+    <!-- CONFIGURATION UTILISATEUR : CLÉ API -->
+    <script>
+      // SI VOUS UTILISEZ L'APPLICATION LOCALEMENT SANS FICHIER .ENV :
+      // Vous pouvez coller votre clé OpenRouter ci-dessous entre les guillemets.
+      // Exemple : window.VITE_API_KEY = "sk-or-v1-..."
+      window.VITE_API_KEY = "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"; 
+    </script>
+
+    <!-- Import Map doit être dans le head -->
+    <script type="importmap">
+    {
+      "imports": {
+        "react/": "https://aistudiocdn.com/react@^19.2.1/",
+        "react": "https://aistudiocdn.com/react@^19.2.1",
+        "@supabase/supabase-js": "https://aistudiocdn.com/@supabase/supabase-js@^2.86.2",
+        "react-dom": "https://aistudiocdn.com/react-dom@^19.2.1",
+        "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
+        "react-router-dom": "https://esm.sh/react-router-dom@6.22.3?external=react,react-dom"
+      }
+    }
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Babel pour compiler le React/TS à la volée -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'hpsj-dark': '#111827',
+              'hpsj-card': '#1f2937',
+              'hpsj-metal': '#374151',
+              'hpsj-silver': '#9ca3af',
+              'hpsj-blue': '#3b82f6',
+              'hpsj-cyan': '#06b6d4',
+            },
+            fontFamily: {
+              sans: ['Poppins', 'sans-serif'],
+              mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', "Liberation Mono", "Courier New", 'monospace'],
+            },
+            backgroundImage: {
+              'metal-gradient': 'linear-gradient(to bottom, #4b5563, #374151)',
+              'metal-sheen': 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 100%)',
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+      
+      :root {
+        --bg-primary: #f3f4f6;
+        --bg-secondary: #e5e7eb;
+        --text-primary: #111827;
+        --text-secondary: #4b5563;
+        --border-color: #9ca3af;
+        --accent-color: #2563eb;
+        --highlight-color: #0891b2;
+        --table-head-bg: #d1d5db;
+        --table-row-bg: #f9fafb;
+        --table-border: #9ca3af;
+        --shadow-color: rgba(0, 0, 0, 0.2);
+      }
+
+      .dark {
+        --bg-primary: #030712;
+        --bg-secondary: #1f2937;
+        --text-primary: #e5e7eb;
+        --text-secondary: #9ca3af;
+        --border-color: #4b5563;
+        --accent-color: #60a5fa;
+        --highlight-color: #22d3ee;
+        --table-head-bg: #374151;
+        --table-row-bg: rgba(31, 41, 55, 0.7);
+        --table-border: #4b5563;
+        --shadow-color: rgba(0, 0, 0, 0.7);
+      }
+      
+      body {
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        transition: color 0.3s;
+        min-height: 100vh;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: 
+          radial-gradient(circle at 50% 50%, rgba(255,255,255,0.03) 0%, transparent 10%),
+          linear-gradient(0deg, transparent 24%, rgba(255,255,255,0.02) 25%, rgba(255,255,255,0.02) 26%, transparent 27%, transparent 74%, rgba(255,255,255,0.02) 75%, rgba(255,255,255,0.02) 76%, transparent 77%, transparent),
+          linear-gradient(90deg, transparent 24%, rgba(255,255,255,0.02) 25%, rgba(255,255,255,0.02) 26%, transparent 27%, transparent 74%, rgba(255,255,255,0.02) 75%, rgba(255,255,255,0.02) 76%, transparent 77%, transparent);
+        background-size: 50px 50px;
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      /* Animations */
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+      @keyframes pulseSlow { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.8; transform: scale(1.05); } }
+
+      .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+      .animate-slide-up { animation: slideUp 0.4s ease-out forwards; }
+      .animate-pulse-slow { animation: pulseSlow 3s infinite; }
+      
+      /* Scrollbars */
+      .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+      .custom-scrollbar::-webkit-scrollbar-track { background: #1f2937; }
+      .custom-scrollbar::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+      
+      .scrollbar-hide::-webkit-scrollbar { display: none; }
+      .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+      .scrollbar-red::-webkit-scrollbar { height: 6px; }
+      .scrollbar-red::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+      .scrollbar-red::-webkit-scrollbar-thumb { background: #ef4444; border-radius: 10px; }
+      
+      .blueprint-grid {
+        background-image: 
+          linear-gradient(rgba(59, 130, 246, 0.1) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(59, 130, 246, 0.1) 1px, transparent 1px);
+        background-size: 20px 20px;
+      }
+    </style>
+  <link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel" data-type="module" src="./index.tsx"></script>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
